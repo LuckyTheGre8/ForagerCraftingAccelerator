@@ -25,3 +25,13 @@
   - Requires installing mod scripts into the game's mod directory and enabling them inside the in-game Mods menu.
   - Does not provide a standalone attach/detach Windows desktop controller or native per-function hook lifecycle out of the box.
 - **Note:** Only high-level public metadata was reviewed; no source code or offsets were imported.
+
+## 3. `CainDev/Forager-Mods` & Official Mod API Patterns (Step 2.3)
+
+- **Reference URL:** https://github.com/CainDev/Forager-Mods
+- **Lookup Status:** Public search did **not** index an active `CainDev/Forager-Mods` repository; noted honestly as unreachable/unavailable during automated lookup.
+- **Official Forager Mod API Patterns (from public modding documentation):**
+  - Built on GameMaker Studio 2 GML object/instance conventions (`obj*` objects, `par*` parent objects).
+  - Mods typically access instances via `with (<object>)` and read/write instance variables directly (e.g., `id`, `object_index`, `x`/`y`, and custom structure variables such as crafting progress counters — **note:** exact internal names in our `Forager.exe` build must still be verified in Phases 3–4, never assumed).
+  - Community tooling commonly pairs GML scripts with GMEdit syntax definitions.
+- **Takeaway:** Useful conceptual confirmation of Forager's instance-based structure model, which helps guide our Phase 3 YYC reverse-engineering pass.
