@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "profileId": "forager-v4.1.9-x86",
+  "gameVersion": "4.1.9 (PE 3.0.0.0)",
+  "architecture": "x86",
+  "hashes": {
+    "exeSha256": "ad2b90f164320f646c340b0be60af966851dfdc74dce366580f3dcd531853ae6",
+    "textSha256": "6577acfdd3c75487d680f4eceb8b4ac3f3276f8c172d57fdd984e4a7f4a9b620",
+    "dataWinSha256": "0f5ccbfbbd80dd7eb5f1c4fde676c4c1f8f1dc77e24bcce9086d8ec2b38144e8"
+  },
+  "runtime": {
+    "engine": "GameMaker-YYC",
+    "version": "GMS2 BytecodeVer 17 (MSVC 2019 x86)"
+  },
+  "modules": [
+    "Forager.exe"
+  ],
+  "structures": {
+    "RValue": {
+      "verified": false,
+      "sizeBytes": 16,
+      "fields": {
+        "value": "0x00 (8 bytes, static high confidence)",
+        "flags": "0x08 (4 bytes, pending Ghidra)",
+        "kind": "0x0C (int32, 5=VALUE_UNDEFINED, static high confidence)"
+      }
+    },
+    "SStackTrace": {
+      "verified": false,
+      "sizeBytes": 12,
+      "fields": {
+        "prev": "0x00 (4 bytes)",
+        "pName": "0x04 (4 bytes)",
+        "line": "0x08 (4 bytes)"
+      }
+    }
+  },
+  "hooks": [
+    {
+      "id": "handle_crafting",
+      "category": "Workbench",
+      "rva": "0x000AB790",
+      "signature": "55 89 E5 53 57 56 81 E4 F8 FF FF FF 81 EC 58 06 00 00",
+      "expectedPrologueBytes": "55 89 E5 53 57 56",
+      "requireExactRvaMatch": true,
+      "callingConvention": "cdecl",
+      "timerModel": "ProgressAccumulation",
+      "verified": false,
+      "notes": "Static entry RVA verified from Forager.exe objdump. Timer update internals PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION."
+    },
+    {
+      "id": "handle_banks",
+      "category": "Automated",
+      "rva": "0x000B3310",
+      "signature": "55 89 E5 53 57 56 81 E4 F8 FF FF FF 81 EC F0 01 00 00",
+      "expectedPrologueBytes": "55 89 E5 53 57 56",
+      "requireExactRvaMatch": true,
+      "callingConvention": "cdecl",
+      "timerModel": "FrameAlarm",
+      "verified": false,
+      "notes": "Static entry RVA verified from Forager.exe objdump. Timer update internals PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION."
+    },
+    {
+      "id": "handle_queue",
+      "category": "Queue",
+      "rva": "0x004279C0",
+      "signature": "55 89 E5 53 57 56 81 E4 F0 FF FF FF 81 EC C0 01 00 00",
+      "expectedPrologueBytes": "55 89 E5 53 57 56",
+      "requireExactRvaMatch": true,
+      "callingConvention": "cdecl",
+      "timerModel": "QueueHandoff",
+      "verified": false,
+      "notes": "Static entry RVA verified from Forager.exe objdump. Queue handoff internals PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION."
+    }
+  ],
+  "notes": "All hooks stay verified=false until Phase 4 dynamic verification confirms exact timer update points on a test save copy."
+}
