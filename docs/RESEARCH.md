@@ -13,3 +13,15 @@
 - **How Our Project Adapts (and Differs):**
   - We use **launcher-controlled targeted DLL injection** (`Injector.x86.exe` → `ForagerHook.x86.dll`) as our preferred runtime-only mechanism so the game folder stays unmodified and attach/detach is reversible (keeping `version.dll` proxy strictly as a fallback with third-party conflict detection).
   - We will **never** reuse `forager-coop` offsets, addresses, or signatures blindly — all targets must be independently verified against our local binary fingerprint (`ad2b90f1...`).
+
+## 2. `AlejandroAkbal/Forager-Cheater-Mod` — Mod API Reference (Step 2.2)
+
+- **Repository:** https://github.com/AlejandroAkbal/Forager-Cheater-Mod
+- **Relevance:** Community utility/cheat mod targeting Forager's modding ecosystem.
+- **Architectural Observations:**
+  - Forager exposes an official scripting interface (`[Forager_Scripting]` seen in `options.ini`) allowing mod scripts enabled via the in-game Mods menu to interact with live GameMaker object instances and variables.
+  - Typical GML-based mods operate using standard scoping (`with (obj*)`) and instance properties rather than native machine-code hooks.
+- **Limitations Relative to Our Goal:**
+  - Requires installing mod scripts into the game's mod directory and enabling them inside the in-game Mods menu.
+  - Does not provide a standalone attach/detach Windows desktop controller or native per-function hook lifecycle out of the box.
+- **Note:** Only high-level public metadata was reviewed; no source code or offsets were imported.
