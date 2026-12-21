@@ -31,6 +31,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${FCA_NATIVE_OUTPUT_DIR}")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${FCA_NATIVE_OUTPUT_DIR}")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib/${FCA_ARCH}")
 
-# Dependency configuration (MinHook) is included from MinHook/CMakeLists.txt (Step 5.4).
+add_subdirectory(MinHook)
+
 # Actual native library/executable targets (ForagerHook, Injector, Native.Tests)
 # will be added in Phases 8, 12, and 15 as source files are implemented.
