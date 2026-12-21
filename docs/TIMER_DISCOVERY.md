@@ -27,3 +27,17 @@ A candidate is **NOT** approved until all 7 checks pass:
 5. Modifying it alters **actual item completion moment**, not just UI visuals (`craftingTimerVisual` is explicitly suspect!).
 6. Scope confirmed: per-station instance vs shared/global.
 7. Non-crafting systems (movement, combat, day/night) remain at `1×`.
+
+## 2. Guided Dynamic Timer Discovery Workflow (Step 4.2)
+
+Always execute on a **dedicated test save copy** (never the user's primary save):
+
+1. **Idle Baseline:** Load test save with zero active crafting; capture initial snapshot (`UnknownInitialValue`).
+2. **Start Single Item:** Queue **1** known recipe on **1** target station.
+3. **Timed Wait & Refine:** Wait a fixed interval (e.g., 1–2 seconds), capture snapshot, refine `Increased` / `Decreased` / `Changed` values across `Float`, `Double`, `Int32`, `Int64`, `UInt32`, `UInt64`, and `Pointer` (4-byte x86).
+4. **Pause Check:** Pause game (or wait for completion) and confirm candidate stops changing (`Unchanged`).
+5. **Resume Check:** Resume / start second craft and confirm candidate resumes changing.
+6. **Recipe Duration Check:** Craft a slower recipe and confirm range/rate differs from the first recipe.
+7. **Scope Check:** Start a second identical station and verify whether the candidate is per-instance (two distinct addresses) or global (one shared address).
+8. **Write-Trace Check:** Attach hardware write breakpoint (x32dbg / Cheat Engine "Find out what writes to this address") to capture the **exact `.text` RVA** updating the authoritative timer.
+9. **Static Cross-Check:** Confirm in Ghidra that the write RVA belongs to the expected routine (`HandleCrafting`, `HandleQueue`, `obj*_Step_0`, etc.) and reject visual-only copies (e.g., `craftingTimerVisual`).
