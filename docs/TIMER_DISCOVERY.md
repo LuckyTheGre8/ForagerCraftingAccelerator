@@ -63,3 +63,11 @@ Always execute on a **dedicated test save copy** (never the user's primary save)
 - **Notable Observation:** Both have `Step_0` (active tick loop) and `Other_10`/`Other_11` (user events, typically interact/update). `objFurnace` also has `Other_7` (Animation End).
 - **Shared Script Lead:** `gml_Script_HandleCrafting` (Entry **`RVA 0x000AB790`**) — verify whether `objForge`/`objFurnace` route through it or maintain independent timers.
 - **Status:** `STATIC_CANDIDATE` / `PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION`
+
+## 5. Factory & Industrial Production (Step 4.5)
+
+- **Observed Objects & Events (from `Forager.exe` `.rdata`):**
+  - `objFactory`: `Create_0`, `PreCreate_0`, `Other_7`, `Other_10`, `Other_11`, `Step_0`
+  - `objPowerPlant`: `CleanUp_0`, `Create_0`, `PreCreate_0`, `Other_10`, `Other_11`, `Step_0`
+- **Notable Observation:** `objFactory` mirrors `objFurnace`'s exact event set (`Other_7` + `Other_10` + `Other_11` + `Step_0`). Verify whether `objPowerPlant` modifies crafting speed multipliers globally/locally in-game — if so, our hook must remain compatible with in-game Power Plant buffs without corrupting base rates.
+- **Status:** `STATIC_CANDIDATE` / `PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION`
