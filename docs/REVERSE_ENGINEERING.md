@@ -89,3 +89,22 @@ Observed in `HandleCrafting`, `HandleBanks`, and `HandleQueue` prologues:
 - **Targets:** `Variable_GetValue` / `Variable_SetValue` (or GMS2 YYC equivalents such as `YYGML_Variable_GetValue` / `Variable_GetValue_Direct` / hash-map lookups).
 - **Status:** **`PENDING_GHIDRA_VERIFICATION`** (Ghidra and x32dbg are not yet installed in this environment).
 - **Next Verification Action:** Load `Forager.exe` in Ghidra (x86:LE:32:default, MSVC), open `HandleCrafting` (`RVA 0x000AB790`) and `HandleQueue` (`RVA 0x004279C0`), and trace the `call` targets that read/write `RValue` slots using `self` (`[ebp+0x08]`). Confirm exact ABI from both callee `ret` and caller stack cleanup.
+
+## 6. Instance Lookup & Event Dispatch Paths (Step 3.6)
+
+### 6.1 Verified YYC Script Entry Convention
+
+Observed across `HandleCrafting` (`RVA 0x000AB790`), `HandleBanks` (`RVA 0x000B3310`), and `HandleQueue` (`RVA 0x004279C0`):
+- Preceding functions terminate with plain **`ret` (`0xC3`)** — consistent with **`__cdecl`**.
+- Prologue pattern:
+  - `push ebp; mov ebp, esp; push ebx; push edi; push esi; and esp, 0xfffffff8 (or -16); sub esp, <frame>`
+- Observed stack arguments:
+  - `[ebp+0x08]` → `CInstance* self`
+  - `[ebp+0x0C]` → `CInstance* other`
+  - `[ebp+0x10]` → `RValue* result`
+  - Remaining args (`int argCount`, `RValue** args`) → `PENDING_GHIDRA_VERIFICATION`
+
+### 6.2 Instance Lookup & Object Dispatch Tables
+
+- **Status:** **`PENDING_GHIDRA_VERIFICATION`**
+- **Next Verification Action:** In Ghidra, locate callers of `gml_Object_objForge_Step_0`, `gml_Object_objFurnace_Step_0`, `gml_Object_objFactory_Step_0`, and `gml_Script_HandleCrafting` to map object-to-event dispatch tables and confirm whether `HandleCrafting` is a shared function across all crafting stations.
