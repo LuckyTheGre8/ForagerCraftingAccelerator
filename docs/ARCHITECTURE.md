@@ -26,6 +26,13 @@
 
 ## 4. IPC Protocol & Threading Model (`FCA1` Named Pipes)
 
-## 5. DLL Loading & Injection Strategy
+## 5. DLL Loading & Injection Strategy (Step 12.1)
+
+- **Selected Primary Mechanism:** **Launcher-controlled matching-architecture native injector** (`Injector.x86.exe` → `ForagerHook.x86.dll` for our confirmed 32-bit x86 `Forager.exe`).
+- **Why not cross-bitness injection from x64 WPF?** Passing an x64 `LoadLibraryW` address to a 32-bit x86 target process crashes the game immediately. Dispatching to `Injector.x86.exe` ensures `kernel32!LoadLibraryW` is resolved inside matching x86 address space.
+- **Why not `version.dll` proxy as default?** Dropping files into the game directory modifies the installation and risks conflicting with existing third-party proxies (e.g., `forager-coop`). A proxy remains strictly an opt-in fallback guarded by conflict detection.
+- **Verification Gate:** `CreateRemoteThread` return value is never trusted alone (especially since `DWORD` exit codes truncate 64-bit `HMODULE`). Attachment requires:
+  1. Target module snapshot confirmation (`CreateToolhelp32Snapshot`), AND
+  2. Successful `FCA1` Named Pipe `HELLO` handshake matching `targetPid`, `protocolVersion == 1`, and `exeSha256`.
 
 ## 6. Safety Boundaries & Unload Lifecycle
