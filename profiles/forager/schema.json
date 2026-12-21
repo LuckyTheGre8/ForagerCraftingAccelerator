@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Forager Crafting Accelerator Version Profile",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "gameVersion",
+    "architecture",
+    "hashes",
+    "runtime",
+    "modules",
+    "hooks"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "profileId": { "type": "string", "minLength": 1 },
+    "gameVersion": { "type": "string", "minLength": 1 },
+    "architecture": { "type": "string", "enum": ["x86", "x64"] },
+    "hashes": {
+      "type": "object",
+      "required": ["exeSha256", "textSha256"],
+      "properties": {
+        "exeSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "textSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "dataWinSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": ["engine", "version"],
+      "properties": {
+        "engine": { "type": "string", "minLength": 1 },
+        "version": { "type": "string" }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "structures": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["verified", "sizeBytes"],
+        "properties": {
+          "verified": { "type": "boolean" },
+          "sizeBytes": { "type": "integer", "minimum": 0 },
+          "fields": { "type": "object" }
+        }
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "rva",
+          "signature",
+          "expectedPrologueBytes",
+          "requireExactRvaMatch",
+          "callingConvention",
+          "timerModel",
+          "verified"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "category": {
+            "type": "string",
+            "enum": ["Workbench", "ForgeFurnace", "Industrial", "Automated", "Queue"]
+          },
+          "rva": { "type": "string", "pattern": "^0x[0-9a-fA-F]{1,8}$" },
+          "signature": { "type": "string", "minLength": 1 },
+          "expectedPrologueBytes": { "type": "string", "minLength": 1 },
+          "requireExactRvaMatch": { "type": "boolean" },
+          "callingConvention": {
+            "type": "string",
+            "enum": ["cdecl", "stdcall", "thiscall", "fastcall", "msx64"]
+          },
+          "timerModel": {
+            "type": "string",
+            "enum": ["ProgressAccumulation", "Countdown", "FixedDuration", "TimestampDeadline", "FrameAlarm", "QueueHandoff"]
+          },
+          "verified": { "type": "boolean" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "notes": { "type": "string" }
+  }
+}
