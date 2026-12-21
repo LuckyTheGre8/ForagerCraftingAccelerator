@@ -238,6 +238,8 @@ public sealed class ForagerSessionManager : IAsyncDisposable
         }
     }
 
+    public Task ForceResetToNotDetectedAsync() => ResetAfterExitAsync();
+
     public async ValueTask DisposeAsync()
     {
         if (_ipcClient.IsConnected)
