@@ -63,3 +63,14 @@ Both hashes were computed twice independently and matched identically:
 ### Notable Chunks Present (and Absent)
 - **Present:** `GEN8`, `OPTN`, `LANG`, `EXTN`, `SOND`, `AGRP`, `SPRT`, `BGND`, `PATH`, `SCPT`, `GLOB`, `SHDR`, `FONT`, `TMLN`, `OBJT`, `ROOM`, `DAFL`, `EMBI`, `TPAG`, `TGIN`, `STRG`, `TXTR`, `AUDO`.
 - **Absent:** `CODE`, `VARI`, `FUNC` — confirming compiled GML bytecode is **not** stored in `data.win`.
+
+## 5. GameMaker Runtime & Compilation Model (Step 1.5)
+
+- **Compilation Model:** **CONFIRMED GameMaker YYC (native compiled C++ / x86 machine code)**
+- **Supporting Evidence:**
+  1. `data.win` contains **no** `CODE`, `VARI`, or `FUNC` chunks (`BytecodeVersion = 17` = GameMaker Studio 2).
+  2. `Forager.exe` `.text` section is **22.26 MiB** (`22,265,241` bytes), holding the compiled GML game logic alongside the runner.
+  3. `options.ini` contains `[LLVM-WINDOWS]` pointing to `VisualStudioDir=C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\VC\Auxiliary\Build/vcvars32.bat` (32-bit MSVC YYC build).
+  4. `Forager.exe` `.rdata` retains **1,945 `gml_Object_*` ASCII strings** and **2,244 `gml_Script_*` ASCII strings** (major reverse-engineering lead for Phase 3).
+  5. Sample retained event names: `gml_Object_objEmpty_PreCreate_0`, `gml_Object_InitController_Create_0`, `gml_Object_Data_Create_0`, `gml_Object_Data_Other_10`–`15`.
+- **Implication:** UndertaleModTool cannot edit the compiled native GML logic in this executable. Native reverse engineering + MinHook (or official Mod API evaluation in Phase 2) is required.
