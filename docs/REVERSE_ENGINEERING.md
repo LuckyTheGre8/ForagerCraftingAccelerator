@@ -47,3 +47,20 @@ Scanned `.rdata` (`RVA = 0x0153D000`, `RawPtr = 0x0153C200`, `RawSize = 0x00141C
 | `gml_Script_ItemIsBeingCrafted` | `0x01547CB8` | `0x002BE1FC` | Unique hit inside YYC stack-frame init |
 | `gml_Script_HandleQueue` | `0x0154BDBF` | `0x004279DF` | Unique hit inside YYC stack-frame init |
 | `gml_Script_AddToQueue` | `0x0154BDF4` | `0x004288A9` | Unique hit inside YYC stack-frame init |
+
+## 3. `RValue` Structure Layout (Step 3.3)
+
+Observed directly in `objdump` disassembly of `HandleCrafting` (`VA 0x004AB7E7–0x004AB804`), `HandleBanks` (`VA 0x004B3356–0x004B3373`), and `HandleQueue` (`VA 0x00827A06–0x00827A23`):
+
+```text
+mov DWORD PTR [esp+0x624], 0x5   ; RValue[0].kind = 5 (VALUE_UNDEFINED)
+mov DWORD PTR [esp+0x618], 0x0   ; RValue[0].value (low/ptr) = 0
+mov DWORD PTR [esp+0x614], 0x5   ; RValue[1].kind = 5 (stride = 0x10 bytes)
+```
+
+| Offset | Size | Field | Status | Confidence |
+|---:|---:|---|---|---|
+| `+0x00` | 8 | Value union (e.g., `double` / `int64` / `ptr` in low dword) | `STATIC_ONLY` (`[esp+0x618] = 0`) | `HIGH` |
+| `+0x08` | 4 | Flags (suspected GMS2 `uint32 flags`) | `PENDING_GHIDRA_VERIFICATION` | `LOW` |
+| `+0x0C` | 4 | `kind` (`int32`, `0x5` = `VALUE_UNDEFINED`) | `STATIC_ONLY` (`[esp+0x624] = 5`) | `HIGH` |
+| **Total** | **16 (`0x10`)** | Observed stack slot stride (`0x624 - 0x614 = 0x10`) | `STATIC_ONLY` | `HIGH` |
