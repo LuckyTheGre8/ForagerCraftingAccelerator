@@ -40,3 +40,12 @@
 | 4 | `_RDATA` | `0x019D1000` | `0x00022110` | `0x01771E00` | `0x00022200` | `0x40000040` |
 | 5 | `.rsrc` | `0x019F4000` | `0x000461A0` | `0x01794000` | `0x00046200` | `0x40000040` |
 | 6 | `.reloc` | `0x01A3B000` | `0x000859BC` | `0x017DA200` | `0x00085A00` | `0x42000040` |
+
+## 3. SHA-256 Fingerprints (Step 1.3)
+
+Both hashes were computed twice independently and matched identically:
+
+| Target | Length (bytes) | SHA-256 (lowercase hex) |
+|---|---:|---|
+| `Forager.exe` | `25,558,016` | `ad2b90f164320f646c340b0be60af966851dfdc74dce366580f3dcd531853ae6` |
+| `.text` section (`min(VSize, RawSize)` from disk `RawPtr=0x00000400`) | `22,265,241` | `6577acfdd3c75487d680f4eceb8b4ac3f3276f8c172d57fdd984e4a7f4a9b620` |
