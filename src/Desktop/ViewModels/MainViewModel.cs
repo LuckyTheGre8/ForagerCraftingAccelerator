@@ -51,6 +51,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private bool _isCompatible;
 
+    public AdvancedViewModel Advanced { get; }
+
     public MainViewModel(
         IProcessDiscoveryService discovery,
         GameLauncher launcher,
@@ -61,6 +63,7 @@ public sealed partial class MainViewModel : ObservableObject
         _launcher = launcher;
         _session = session;
         _logger = logger;
+        Advanced = new AdvancedViewModel(session, logger);
 
         _session.StateChanged += OnSessionStateChanged;
 
@@ -113,6 +116,7 @@ public sealed partial class MainViewModel : ObservableObject
             SelectedArchitecture = "—";
             CompatibilitySummary = "Launch Forager.exe or click Refresh.";
             IsCompatible = false;
+            Advanced.UpdateTarget(null, ResolveProfilesDirectory());
             return;
         }
 
@@ -127,6 +131,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             string profilesDir = ResolveProfilesDirectory();
+            Advanced.UpdateTarget(SelectedProcess, profilesDir);
             CompatibilityReport report = CompatibilityReportGenerator.EvaluateExecutable(SelectedProcess.ExecutablePath, profilesDir);
 
             DetectedVersion = report.BuildInfo?.Metadata.ProductVersion ?? "Unknown";

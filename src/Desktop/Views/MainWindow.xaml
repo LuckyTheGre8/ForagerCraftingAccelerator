@@ -163,6 +163,83 @@
                                Margin="0,6,0,0" />
                 </StackPanel>
             </Border>
+
+            <!-- Advanced Diagnostics & Discovery -->
+            <Border Style="{StaticResource CardBorder}">
+                <Expander Header="ADVANCED — Scanner, Hooks, Build Info, Compatibility &amp; Logs"
+                          Foreground="{StaticResource TextPrimaryBrush}"
+                          FontWeight="SemiBold"
+                          IsExpanded="False">
+                    <TabControl Background="{StaticResource SurfaceAltBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                Margin="0,12,0,0"
+                                MinHeight="260">
+                        <TabItem Header="Memory Scanner">
+                            <StackPanel Margin="10" DataContext="{Binding Advanced}">
+                                <WrapPanel Margin="0,0,0,8">
+                                    <ComboBox Width="90" ItemsSource="{Binding ValueTypes}" SelectedItem="{Binding SelectedValueType}" Margin="0,0,8,0" />
+                                    <ComboBox Width="150" ItemsSource="{Binding ScanModes}" SelectedItem="{Binding SelectedScanMode}" Margin="0,0,8,0" />
+                                    <TextBox Width="90" Text="{Binding ScanValueText}" Margin="0,0,8,0" />
+                                    <TextBox Width="90" Text="{Binding ScanMaxValueText}" Margin="0,0,8,0" ToolTip="Upper bound (Between mode)" />
+                                    <Button Content="First Scan" Style="{StaticResource PrimaryButton}" Margin="0,0,6,0" Command="{Binding FirstScanCommand}" />
+                                    <Button Content="Next Scan" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Command="{Binding NextScanCommand}" />
+                                    <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Command="{Binding CancelScanCommand}" />
+                                    <Button Content="Reset" Style="{StaticResource SecondaryButton}" Command="{Binding ResetScanCommand}" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding ScanStatusText}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" Margin="0,0,0,6" />
+                                <DataGrid ItemsSource="{Binding ScanPreview}"
+                                          AutoGenerateColumns="True"
+                                          IsReadOnly="True"
+                                          MaxHeight="180"
+                                          Background="{StaticResource SurfaceBrush}"
+                                          Foreground="{StaticResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </TabItem>
+                        <TabItem Header="Watch List">
+                            <StackPanel Margin="10" DataContext="{Binding Advanced}">
+                                <Button Content="Refresh Values (Read-Only)" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding RefreshWatchListCommand}" />
+                                <DataGrid ItemsSource="{Binding WatchEntries}" AutoGenerateColumns="True" IsReadOnly="True" MaxHeight="180" />
+                            </StackPanel>
+                        </TabItem>
+                        <TabItem Header="Hook Info">
+                            <StackPanel Margin="10" DataContext="{Binding Advanced}">
+                                <Button Content="Refresh Live Hook Status" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding RefreshHooksCommand}" />
+                                <DataGrid ItemsSource="{Binding Hooks}" AutoGenerateColumns="True" IsReadOnly="True" MaxHeight="180" />
+                            </StackPanel>
+                        </TabItem>
+                        <TabItem Header="Build Info">
+                            <TextBox Margin="10"
+                                     DataContext="{Binding Advanced}"
+                                     Text="{Binding BuildInfoText, Mode=OneWay}"
+                                     IsReadOnly="True"
+                                     TextWrapping="Wrap"
+                                     FontFamily="Consolas"
+                                     FontSize="12" />
+                        </TabItem>
+                        <TabItem Header="Compatibility">
+                            <TextBox Margin="10"
+                                     DataContext="{Binding Advanced}"
+                                     Text="{Binding CompatibilityReportText, Mode=OneWay}"
+                                     IsReadOnly="True"
+                                     TextWrapping="Wrap"
+                                     FontFamily="Consolas"
+                                     FontSize="12" />
+                        </TabItem>
+                        <TabItem Header="Debug Log">
+                            <StackPanel Margin="10" DataContext="{Binding Advanced}">
+                                <Button Content="Clear Logs" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding ClearLogsCommand}" />
+                                <ListBox ItemsSource="{Binding Logs}" MaxHeight="180" Background="{StaticResource SurfaceBrush}" Foreground="{StaticResource TextPrimaryBrush}" FontFamily="Consolas" FontSize="11">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Message}" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </TabItem>
+                    </TabControl>
+                </Expander>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </Window>
