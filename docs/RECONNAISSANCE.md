@@ -49,3 +49,17 @@ Both hashes were computed twice independently and matched identically:
 |---|---:|---|
 | `Forager.exe` | `25,558,016` | `ad2b90f164320f646c340b0be60af966851dfdc74dce366580f3dcd531853ae6` |
 | `.text` section (`min(VSize, RawSize)` from disk `RawPtr=0x00000400`) | `22,265,241` | `6577acfdd3c75487d680f4eceb8b4ac3f3276f8c172d57fdd984e4a7f4a9b620` |
+
+## 4. `data.win` Inspection (Step 1.4)
+
+| Field | Value |
+|---|---|
+| Present | **YES** (`F:\lucky\Forager-Steamrip.com\Forager v4.1.9\data.win`) |
+| Size | `107,006,660` bytes (~102.05 MiB) |
+| SHA-256 | `0f5ccbfbbd80dd7eb5f1c4fde676c4c1f8f1dc77e24bcce9086d8ec2b38144e8` |
+| IFF Header | `FORM`, `FormSize = 107,006,652` (`FormSize + 8 == 107,006,660`) |
+| `GEN8` Chunk | `Offset = 0x00000008`, `Size = 304`, `IsDebugDisabled = 1`, `BytecodeVersion = 17` |
+
+### Notable Chunks Present (and Absent)
+- **Present:** `GEN8`, `OPTN`, `LANG`, `EXTN`, `SOND`, `AGRP`, `SPRT`, `BGND`, `PATH`, `SCPT`, `GLOB`, `SHDR`, `FONT`, `TMLN`, `OBJT`, `ROOM`, `DAFL`, `EMBI`, `TPAG`, `TGIN`, `STRG`, `TXTR`, `AUDO`.
+- **Absent:** `CODE`, `VARI`, `FUNC` — confirming compiled GML bytecode is **not** stored in `data.win`.
