@@ -9,7 +9,22 @@
 
 ## 3. Simulated / Integration Tests (`Integration.Tests`)
 
-## 4. Live Game Benchmarks (1× to 100× & Instant)
+## 4. Prototype Build & Live Game Benchmarks (Step 9.6)
+
+### 4.1 Native x86 Build Verification — **PASS**
+- Built with `MSVC 19.44.35230.0` (`-G "Visual Studio 17 2022" -A Win32`), Windows SDK `10.0.26100.0`, MinHook `v1.3.3` (`hde32.c`):
+  - `build/native-x86/lib/x86/Release/minhook.lib`
+  - `build/native-x86/lib/x86/Release/fca_native_core.lib`
+  - `build/native-x86/bin/x86/Release/ForagerHook.x86.dll`
+  - `build/native-x86/bin/x86/Release/FcaDiag.x86.exe`
+- **0 compiler warnings, 0 errors** (only CMake deprecation notice for `FetchContent_Populate`).
+
+### 4.2 Live In-Game 2× / 5× Prototype Test — **NOT RUN / BLOCKED**
+- **Reason (honest):** No hooks in `profiles/forager/forager-v4.1.9-x86.json` are marked `verified: true` yet. Per `AGENTS.md` and `INSTRUCTIONS.md`, `PrototypeHookInstaller` refuses to hook unverified functions until Phase 4 dynamic verification (Ghidra + x32dbg/Cheat Engine write-trace on a **test save copy**) proves the exact timer update routine and completion semantics.
+- **No fabricated game timings are recorded.**
+
+### 4.3 Full Scaling Benchmarks (1× to 100× & Instant)
+*(Pending Phase 16 live testing.)*
 
 ## 5. Non-Interference Verification Checklist
 - Player movement

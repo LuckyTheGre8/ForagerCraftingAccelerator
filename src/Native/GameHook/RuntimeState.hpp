@@ -20,6 +20,11 @@ enum class CraftCategory : uint32_t {
     Count = 5
 };
 
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4324) // Intentional cache-line padding for lock-free atomics.
+#endif
+
 struct alignas(64) CategoryRuntimeState {
     std::atomic<bool> enabled{false};
     std::atomic<double> multiplierOverride{0.0}; // 0.0 means "inherit global multiplier"
@@ -85,6 +90,10 @@ struct RuntimeState {
         }
     }
 };
+
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
 
 /// RAII drain counter incremented on every detour entry and decremented on exit.
 struct InFlightGuard {
