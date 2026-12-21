@@ -15,3 +15,28 @@
 | Company Name | `HopFrog` |
 | Folder Label / Reported Game Version | `Forager v4.1.9` (from folder name; PE resource stays `3.0.0.0`) |
 | File Description / Internal / Original Name | *(empty in PE version resource)* |
+
+## 2. PE Headers & Section Table (Step 1.2)
+
+| Field | Value |
+|---|---|
+| DOS Magic | `0x5A4D` (`MZ`) |
+| PE Signature | `0x00004550` (`PE\0\0`) |
+| Machine | `0x014C` (**x86 / 32-bit**) |
+| Optional Header Magic | `0x010B` (**PE32**) |
+| PE TimeDateStamp | `0x60148428` (`2021-01-29T21:54:48.0000000Z`) |
+| Number of Sections | `7` |
+| SizeOfImage | `0x01AC1000` (`28,053,504` bytes) |
+| Subsystem | `2` (`IMAGE_SUBSYSTEM_WINDOWS_GUI`) |
+
+### Section Table
+
+| # | Name | VirtualAddress | VirtualSize | RawPtr | RawSize | Characteristics |
+|---:|---|---:|---:|---:|---:|---:|
+| 0 | `.text` | `0x00001000` | `0x0153BD99` | `0x00000400` | `0x0153BE00` | `0x60000020` |
+| 1 | `.rdata` | `0x0153D000` | `0x00141BBC` | `0x0153C200` | `0x0141C00` | `0x40000040` |
+| 2 | `.data` | `0x0167F000` | `0x00350058` | `0x0167DE00` | `0x000F3E00` | `0xC0000040` |
+| 3 | `.mydata` | `0x019D0000` | `0x00000008` | `0x01771C00` | `0x00000200` | `0xD0000040` |
+| 4 | `_RDATA` | `0x019D1000` | `0x00022110` | `0x01771E00` | `0x00022200` | `0x40000040` |
+| 5 | `.rsrc` | `0x019F4000` | `0x000461A0` | `0x01794000` | `0x00046200` | `0x40000040` |
+| 6 | `.reloc` | `0x01A3B000` | `0x000859BC` | `0x017DA200` | `0x00085A00` | `0x42000040` |
