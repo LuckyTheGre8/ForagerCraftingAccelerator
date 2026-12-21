@@ -88,3 +88,13 @@ Distinct `Handle*` scripts were discovered in `Forager.exe` `.rdata`, strongly s
 
 - **Notable Observation:** `objBank`, `objMiningRod`, `objBallista`, and `objDroid` all contain GameMaker `Alarm_*` events — check specifically for **Model E (frame-based alarm counter)** alongside `timerCurrent`/`timerMax` variables.
 - **Status:** `STATIC_CANDIDATE` / `PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION`
+
+## 7. Queued Crafting Operations (Step 4.7)
+
+- **Dedicated Script Leads:**
+  - `gml_Script_HandleQueue` (Entry **`RVA 0x004279C0`**)
+  - `gml_Script_AddToQueue` (Xref `RVA 0x004288A9`)
+  - `gml_Script_ItemIsBeingCrafted` (Xref `RVA 0x002BE1FC`)
+- **Variable Name Leads in `.rdata`:** `queue`, `queued`, `queue_id`, `craftingTimer`, `craftingTimerTarget`
+- **Key Risk to Verify:** Check whether `HandleQueue` pops the completed item and starts the next item on the **same step** or **next step**. Under **Instant Crafting**, complete at most **1 item per step** by default unless verified single-tick queue looping is proven safe against resource/inventory duplication.
+- **Status:** `STATIC_CANDIDATE` / `PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION`
