@@ -19,3 +19,31 @@ Every entry added to this database uses the following structured fields:
 | `Cross-References` | `.text` / `.rdata` RVAs referencing the string or function |
 | `Confidence Level` | `LOW` · `MEDIUM` · `HIGH` · `VERIFIED` |
 | `Validation Status` | `STATIC_ONLY` · `PENDING_GHIDRA_VERIFICATION` · `DYNAMIC_VERIFIED` · `HOOK_VERIFIED` |
+
+## 2. GML Event & Script String Reference Catalog (Step 3.2)
+
+Scanned `.rdata` (`RVA = 0x0153D000`, `RawPtr = 0x0153C200`, `RawSize = 0x00141C00`):
+
+| Category | Total Matches |
+|---|---:|
+| `gml_Object_*` (all events) | `1,945` |
+| `gml_Object_*_Create_0` | `312` |
+| `gml_Object_*_Step_0` | `210` |
+| `gml_Object_*_Alarm_0` | `73` |
+| `gml_Script_*` | `2,244` |
+| Crafting/production keyword-filtered `gml_Object_*` (unique) | `142` |
+| Crafting/production keyword-filtered `gml_Script_*` (unique) | `54` |
+
+### Verified Key Script String Xrefs (`.text` `imm32` scan, each unique = 1 hit)
+
+| String Name | String RVA | `.text` Xref RVA | Notes |
+|---|---:|---:|---|
+| `gml_Script_HandleCrafting` | `0x0153DB70` | `0x000AB7C0` | Unique hit inside YYC stack-frame init |
+| `gml_Script_HandleFishTraps` | `0x0153DBC7` | `0x000B198F` | Unique hit inside YYC stack-frame init |
+| `gml_Script_HandleBanks` | `0x0153DC14` | `0x000B332F` | Unique hit inside YYC stack-frame init |
+| `gml_Script_HandleMiners` | `0x0153DCB6` | `0x000B5DA0` | Unique hit inside YYC stack-frame init |
+| `gml_Script_HandleMiningRods` | `0x0153DF18` | `0x000B81D0` | Unique hit inside YYC stack-frame init |
+| `gml_Script_HandleBallistas` | `0x0153DFAC` | `0x000BAFCF` | Unique hit inside YYC stack-frame init |
+| `gml_Script_ItemIsBeingCrafted` | `0x01547CB8` | `0x002BE1FC` | Unique hit inside YYC stack-frame init |
+| `gml_Script_HandleQueue` | `0x0154BDBF` | `0x004279DF` | Unique hit inside YYC stack-frame init |
+| `gml_Script_AddToQueue` | `0x0154BDF4` | `0x004288A9` | Unique hit inside YYC stack-frame init |
