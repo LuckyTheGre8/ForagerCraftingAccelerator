@@ -64,3 +64,22 @@ mov DWORD PTR [esp+0x614], 0x5   ; RValue[1].kind = 5 (stride = 0x10 bytes)
 | `+0x08` | 4 | Flags (suspected GMS2 `uint32 flags`) | `PENDING_GHIDRA_VERIFICATION` | `LOW` |
 | `+0x0C` | 4 | `kind` (`int32`, `0x5` = `VALUE_UNDEFINED`) | `STATIC_ONLY` (`[esp+0x624] = 5`) | `HIGH` |
 | **Total** | **16 (`0x10`)** | Observed stack slot stride (`0x624 - 0x614 = 0x10`) | `STATIC_ONLY` | `HIGH` |
+
+## 4. `SStackTrace`, `CInstance` & Variable Tables (Step 3.4)
+
+### 4.1 Verified YYC Call-Stack Node (`SStackTrace`)
+
+Observed in `HandleCrafting`, `HandleBanks`, and `HandleQueue` prologues:
+- Global head pointer: `VA 0x01B77490` (`RVA 0x01777490`).
+
+| Offset | Size | Field | Status | Confidence |
+|---:|---:|---|---|---|
+| `+0x00` | 4 | `prev` (`SStackTrace*`) | `STATIC_ONLY` | `HIGH` |
+| `+0x04` | 4 | `pName` (`const char*`, e.g., `"gml_Script_HandleCrafting"`) | `STATIC_ONLY` | `HIGH` |
+| `+0x08` | 4 | `line` (`int32`, initialized to `0`) | `STATIC_ONLY` | `HIGH` |
+| **Total** | **12 (`0x0C`)** | Linked-list frame pushed on function entry | `STATIC_ONLY` | `HIGH` |
+
+### 4.2 `CInstance` & Variable Tables
+
+- `CInstance* self` is confirmed passed at `[ebp+0x08]`; `CInstance* other` at `[ebp+0x0C]`.
+- Exact internal offsets of `CInstance` (e.g., `i_id`, `i_object_index`, `i_yyvarsMap`, built-in variable array) are **`PENDING_GHIDRA_VERIFICATION`**. No offsets are assumed here.
