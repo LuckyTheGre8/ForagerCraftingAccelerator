@@ -98,3 +98,15 @@ Distinct `Handle*` scripts were discovered in `Forager.exe` `.rdata`, strongly s
 - **Variable Name Leads in `.rdata`:** `queue`, `queued`, `queue_id`, `craftingTimer`, `craftingTimerTarget`
 - **Key Risk to Verify:** Check whether `HandleQueue` pops the completed item and starts the next item on the **same step** or **next step**. Under **Instant Crafting**, complete at most **1 item per step** by default unless verified single-tick queue looping is proven safe against resource/inventory duplication.
 - **Status:** `STATIC_CANDIDATE` / `PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION`
+
+## 8. Scaling & Instant-Mode Verification Matrix (Step 4.8)
+
+| Category | Primary Script/Event Lead | Suspected Scope | Candidate Timer Model (to confirm in Ghidra/Live) | Planned Safe Instant-Mode Trigger | Verification State |
+|---|---|---|---|---|---|
+| Workbench | `HandleCrafting` (`0x000AB790`) | Shared across stations | Model A (`craftingTimer` → `craftingTimerTarget`) or Model B | Set authoritative timer to exact completion boundary once/job | `PENDING_VERIFICATION` |
+| Forge & Furnace | `HandleCrafting` / `objForge_Step_0` / `objFurnace_Step_0` | Shared or per-object | Model A or B (verify `Other_7` interaction) | Same as above; preserve animation/queue state | `PENDING_VERIFICATION` |
+| Industrial | `objFactory_Step_0` / `objPowerPlant_Step_0` | Shared or per-object | Model A or B (preserve Power Plant buff) | Same as above; do not override Power Plant multiplier | `PENDING_VERIFICATION` |
+| Automated | `HandleBanks` (`0x000B3310`), `HandleFishTraps`, `HandleMiners`, `HandleMiningRods`, `HandleBallistas` | Dedicated per-type scripts | Model A/B/E (fractional accumulator for `Alarm_*`) | Advance timer/alarm to `0` once per cycle | `PENDING_VERIFICATION` |
+| Queues | `HandleQueue` (`0x004279C0`) | Shared queue helper | Handoff / pop logic | Complete **1 item/step** default to prevent infinite loops | `PENDING_VERIFICATION` |
+
+> **Gate Before Phase 9:** No production hook may be enabled in `profiles/forager/*.json` (`verified: true`) until its corresponding row above moves from `PENDING_VERIFICATION` to `DYNAMIC_VERIFIED` using Ghidra + a live **test save copy**.
