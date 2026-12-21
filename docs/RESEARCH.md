@@ -48,3 +48,15 @@
   - Supports **live configurable multipliers** (`1×`, `2×`, `5×`, `10×`, `25×`, `50×`, `100×`, custom) and safe **Instant Crafting** mode without restarting the game.
   - Provides **independent toggles** per crafting system (workbench, forge/furnace, industrial, automated structures, queues).
   - Cleanly attaches, detaches, and restores original behavior.
+
+## 5. `UndertaleModTool` Applicability Assessment (Step 2.5)
+
+- **Repository:** https://github.com/UnderminersTeam/UndertaleModTool
+- **Confirmed Local Build Type:** **GameMaker Studio 2 YYC (native x86)** — `data.win` contains **no** `CODE`, `VARI`, or `FUNC` chunks.
+- **What `UndertaleModTool` CAN do on our build:**
+  - Read-only inspection of **non-code** assets in `data.win` (sprites, textures, audio, fonts, object definitions, room metadata, strings).
+  - Useful optionally as a cross-reference for object names and hierarchy alongside `Forager.exe` `.rdata` strings.
+- **What `UndertaleModTool` CANNOT do on our build:**
+  - Cannot decompile, view, edit, or inject GML code/bytecode (there is no VM bytecode to edit in YYC).
+  - Should **not** be used to modify `data.win` for crafting acceleration on this build.
+- **Decision:** Keep `UndertaleModTool` strictly optional as a **read-only asset inspector**, not a patching backend.
