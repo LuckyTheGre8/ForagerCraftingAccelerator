@@ -1,6 +1,6 @@
 # Environment Inspection Report
 
-> Status: In progress (Phase 0, Step 0.5).
+> Status: In progress (Phase 0, Step 0.6).
 
 ## 1. Operating System & Storage
 
@@ -40,3 +40,23 @@
 ### Notes for Step 0.5
 - On Windows, the **.NET 10 SDK** includes the Windows Desktop/WPF targeting pack (`net10.0-windows`) needed to build `src/Desktop/` (no separate workload install is required once the SDK is installed).
 - Install the **.NET 10 SDK** (e.g., `winget install Microsoft.DotNet.SDK.10`) before Phase 5 `.NET` scaffolding and builds.
+
+## 4. Reverse-Engineering & Analysis Tools (Step 0.6)
+
+| Component | Status | Path / Version |
+|---|---|---|
+| Ghidra | **NOT FOUND** | Not in `PATH`, registry, or common install directories |
+| Java / OpenJDK (required for Ghidra) | **NOT FOUND** | Not in `PATH` or uninstall registry |
+| x64dbg / x32dbg | **NOT FOUND** | Not in `PATH`, registry, or common install directories |
+| WinDbg / `cdb` | **NOT FOUND** | Not in `PATH` or uninstall registry |
+| `dumpbin` (MSVC PE tool) | **NOT FOUND** | Not installed (comes with MSVC Build Tools) |
+| GNU `objdump` / `readelf` (Binutils) | **FOUND** | `2.47.20260726` (WinLibs mingw64 via WinGet) |
+| Cheat Engine | **FOUND** | `7.6` (`C:\Program Files\Cheat Engine\`) |
+| UndertaleModTool | **NOT FOUND** | Not found in registry or common install directories |
+| Radare2 (`r2`) | **NOT FOUND** | Not in `PATH` |
+| Python | **NOT FOUND** | `python.exe` is only the Microsoft Store app execution alias |
+
+### Notes for Step 0.6
+- PE header inspection and hashing in Phase 1 can be performed read-only using built-in PowerShell/.NET APIs and GNU `objdump`.
+- For Phase 3/4 deep YYC static analysis and dynamic debugging, **Ghidra** (plus OpenJDK 21+) and **x64dbg/x32dbg** (or WinDbg) are strongly recommended.
+- `Cheat Engine 7.6` is already installed and can serve as an optional dynamic comparison reference during research (never as a runtime dependency or source of unverified offsets).
