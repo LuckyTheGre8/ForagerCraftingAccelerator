@@ -51,3 +51,11 @@ add_library(ForagerHook SHARED
 )
 set_target_properties(ForagerHook PROPERTIES OUTPUT_NAME "ForagerHook.${FCA_ARCH}")
 target_link_libraries(ForagerHook PRIVATE fca_native_core)
+
+if(FCA_BUILD_TOOLS)
+    add_executable(FcaDiag
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/diagnostics/FcaDiag.cpp"
+    )
+    set_target_properties(FcaDiag PROPERTIES OUTPUT_NAME "FcaDiag.${FCA_ARCH}")
+    target_link_libraries(FcaDiag PRIVATE fca_native_core)
+endif()
