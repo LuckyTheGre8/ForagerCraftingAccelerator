@@ -41,3 +41,16 @@ Always execute on a **dedicated test save copy** (never the user's primary save)
 7. **Scope Check:** Start a second identical station and verify whether the candidate is per-instance (two distinct addresses) or global (one shared address).
 8. **Write-Trace Check:** Attach hardware write breakpoint (x32dbg / Cheat Engine "Find out what writes to this address") to capture the **exact `.text` RVA** updating the authoritative timer.
 9. **Static Cross-Check:** Confirm in Ghidra that the write RVA belongs to the expected routine (`HandleCrafting`, `HandleQueue`, `obj*_Step_0`, etc.) and reject visual-only copies (e.g., `craftingTimerVisual`).
+
+## 3. Workbench & General Station Crafting (Step 4.3)
+
+- **Observed Objects & Events (from `Forager.exe` `.rdata`):**
+  - `objCarpentryStation`: `Create_0`, `PreCreate_0`, `Other_10`, `Other_11`, `Step_0`
+  - `objSewingStation`: `Create_0`, `PreCreate_0`, `Other_10`, `Other_11`, `Step_0`
+  - `objCookpot`: `Create_0`, `PreCreate_0`, `Other_10`, `Other_11`, `Step_0`
+  - `objCauldron`: `Create_0`, `PreCreate_0`, `Other_10`, `Other_11` *(no `Step_0`)*
+  - `objInscriptionTable`: `Create_0`, `PreCreate_0`, `Other_10`, `Other_11` *(no `Step_0`)*
+- **Shared Script Lead:** `gml_Script_HandleCrafting` (Entry **`RVA 0x000AB790`**)
+- **Variable Name Leads in `.rdata` (unverified until traced):** `craftingTime`, `craftingTimer`, `craftingTimerTarget`, `craftingTimerVisual`, `craftingInstance`
+- **Status:** `STATIC_CANDIDATE` / `PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION`
+- **Next Check:** Confirm in Ghidra/x32dbg whether all workbench stations call `HandleCrafting` with `self` = station instance, and separate `craftingTimer` (logic) from `craftingTimerVisual` (UI).
