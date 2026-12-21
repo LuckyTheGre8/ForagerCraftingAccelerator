@@ -83,3 +83,9 @@ Observed in `HandleCrafting`, `HandleBanks`, and `HandleQueue` prologues:
 
 - `CInstance* self` is confirmed passed at `[ebp+0x08]`; `CInstance* other` at `[ebp+0x0C]`.
 - Exact internal offsets of `CInstance` (e.g., `i_id`, `i_object_index`, `i_yyvarsMap`, built-in variable array) are **`PENDING_GHIDRA_VERIFICATION`**. No offsets are assumed here.
+
+## 5. Runtime Variable Getter & Setter Routines (Step 3.5)
+
+- **Targets:** `Variable_GetValue` / `Variable_SetValue` (or GMS2 YYC equivalents such as `YYGML_Variable_GetValue` / `Variable_GetValue_Direct` / hash-map lookups).
+- **Status:** **`PENDING_GHIDRA_VERIFICATION`** (Ghidra and x32dbg are not yet installed in this environment).
+- **Next Verification Action:** Load `Forager.exe` in Ghidra (x86:LE:32:default, MSVC), open `HandleCrafting` (`RVA 0x000AB790`) and `HandleQueue` (`RVA 0x004279C0`), and trace the `call` targets that read/write `RValue` slots using `self` (`[ebp+0x08]`). Confirm exact ABI from both callee `ret` and caller stack cleanup.
