@@ -34,7 +34,7 @@
 | # | Name | VirtualAddress | VirtualSize | RawPtr | RawSize | Characteristics |
 |---:|---|---:|---:|---:|---:|---:|
 | 0 | `.text` | `0x00001000` | `0x0153BD99` | `0x00000400` | `0x0153BE00` | `0x60000020` |
-| 1 | `.rdata` | `0x0153D000` | `0x00141BBC` | `0x0153C200` | `0x0141C00` | `0x40000040` |
+| 1 | `.rdata` | `0x0153D000` | `0x00141BBC` | `0x0153C200` | `0x00141C00` | `0x40000040` |
 | 2 | `.data` | `0x0167F000` | `0x00350058` | `0x0167DE00` | `0x000F3E00` | `0xC0000040` |
 | 3 | `.mydata` | `0x019D0000` | `0x00000008` | `0x01771C00` | `0x00000200` | `0xD0000040` |
 | 4 | `_RDATA` | `0x019D1000` | `0x00022110` | `0x01771E00` | `0x00022200` | `0x40000040` |
@@ -95,3 +95,16 @@ Game directory contents (`F:\lucky\Forager-Steamrip.com\Forager v4.1.9\`):
 - **Existing `version.dll` proxy conflict:** **NONE** (no `version.dll` present in game folder).
 - **Existing `mods/` directory:** **NOT PRESENT** (no installed mods detected).
 - **Live loaded modules:** `Forager.exe` was no longer running during Step 1.6 inspection, so runtime non-system module enumeration will be re-checked during Phase 4 dynamic investigation.
+
+## 7. Target Architecture Decision & Final Summary (Step 1.7)
+
+- **Target Executable Architecture:** **x86 (32-bit, PE32, `Machine = 0x014C`)**
+- **Mandatory Native Build Rule:**
+  - `ForagerHook.x86.dll` **MUST** be compiled for **x86 (32-bit)**.
+  - `Injector.x86.exe` **MUST** be compiled for **x86 (32-bit)** (to prevent cross-bitness `LoadLibraryW` crashes from an x64 host).
+  - Do **not** inject an x64 DLL into this `Forager.exe` process.
+- **Desktop Frontend (`src/Desktop/`):** Can remain `win-x64` (or `AnyCPU`), dispatching strictly to `Injector.x86.exe` after `IsWow64Process2` confirms `X86`.
+- **Save File Safety:** Zero game files or save files were modified during Phase 1.
+- **Primary Next Lead (Phase 2 & 3):**
+  1. Evaluate whether Forager's official Mod API (`[Forager_Scripting]` present in `options.ini`) can read/modify crafting timers cleanly before committing solely to native YYC hooks.
+  2. In parallel/fallback, use the `1,945` `gml_Object_*` and `2,244` `gml_Script_*` strings retained in `.rdata` to map crafting/production native routines in Ghidra (Phase 3).
