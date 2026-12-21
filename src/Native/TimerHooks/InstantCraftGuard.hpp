@@ -42,7 +42,7 @@ private:
         size_t operator()(const JobKey& k) const noexcept {
             size_t h1 = std::hash<uintptr_t>{}(k.instance);
             size_t h2 = std::hash<uint64_t>{}(k.token);
-            return h1 ^ (h2 + 0x9e3779b97f4a7c15ULL + (h1 << 6) + (h1 >> 2));
+            return h1 ^ (h2 + static_cast<size_t>(0x9e3779b9U) + (h1 << 6) + (h1 >> 2));
         }
     };
 

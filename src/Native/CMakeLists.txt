@@ -64,3 +64,13 @@ if(FCA_BUILD_TOOLS)
     set_target_properties(FcaDiag PROPERTIES OUTPUT_NAME "FcaDiag.${FCA_ARCH}")
     target_link_libraries(FcaDiag PRIVATE fca_native_core)
 endif()
+
+if(FCA_BUILD_TESTS)
+    enable_testing()
+    add_executable(NativeTests
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/Native.Tests/NativeTests.cpp"
+    )
+    set_target_properties(NativeTests PROPERTIES OUTPUT_NAME "NativeTests.${FCA_ARCH}")
+    target_link_libraries(NativeTests PRIVATE fca_native_core)
+    add_test(NAME NativeTests COMMAND NativeTests)
+endif()
