@@ -124,6 +124,26 @@ std::string MakeResponse(
     return oss.str();
 }
 
+const char* CategoryToString(fca::native::CraftCategory cat) {
+    switch (cat) {
+        case fca::native::CraftCategory::Workbench:    return "Workbench";
+        case fca::native::CraftCategory::ForgeFurnace: return "ForgeFurnace";
+        case fca::native::CraftCategory::Industrial:   return "Industrial";
+        case fca::native::CraftCategory::Automated:    return "Automated";
+        case fca::native::CraftCategory::Queue:        return "Queue";
+        default:                                       return "Unknown";
+    }
+}
+
+bool TryParseCategory(const std::string& name, fca::native::CraftCategory& out) {
+    if (name == "Workbench")    { out = fca::native::CraftCategory::Workbench; return true; }
+    if (name == "ForgeFurnace") { out = fca::native::CraftCategory::ForgeFurnace; return true; }
+    if (name == "Industrial")   { out = fca::native::CraftCategory::Industrial; return true; }
+    if (name == "Automated")    { out = fca::native::CraftCategory::Automated; return true; }
+    if (name == "Queue")        { out = fca::native::CraftCategory::Queue; return true; }
+    return false;
+}
+
 std::string HandleIpcMessage(const std::string& reqJson, bool& outShutdownRequested) {
     outShutdownRequested = false;
 
@@ -153,7 +173,52 @@ std::string HandleIpcMessage(const std::string& reqJson, bool& outShutdownReques
                 << ",\"globalMultiplier\":" << g_runtimeState.globalMultiplier.load()
                 << ",\"instantMode\":" << (g_runtimeState.instantMode.load() ? "true" : "false")
                 << ",\"hooksInstalled\":" << g_hookManager.InstalledCount()
-                << ",\"categories\":[]}";
+                << ",\"categories\":[";
+        for (size_t i = 0; i < static_cast<size_t>(fca::native::CraftCategory::Count); ++i) {
+            if (i > 0) payload << ",";
+            const auto cat = static_cast<fca::native::CraftCategory>(i);
+            const auto& cs = g_runtimeState.categories[i];
+            const double ov = cs.multiplierOverride.load();
+            payload << "{\"category\":\"" << CategoryToString(cat) << "\""
+                    << ",\"enabled\":" << (cs.enabled.load() ? "true" : "false")
+                    << ",\"multiplier\":";
+            if (ov > 0.0) payload << ov; else payload << "null";
+            payload << ",\"effectiveMultiplier\":" << g_runtimeState.GetEffectiveMultiplier(cat)
+                    << ",\"callCount\":" << cs.callCount.load() << "}";
+        }
+        payload << "]}";
+        return MakeResponse(reqId, command, true, "", "", payload.str());
+    }
+
+    if (command == "SET_CATEGORY_MULTIPLIER") {
+        std::string catName;
+        fca::native::CraftCategory cat{};
+        if (!TryExtractStringField(reqJson, "category", catName) || !TryParseCategory(catName, cat)) {
+            return MakeResponse(reqId, command, false, "INVALID_CATEGORY", "Unknown crafting category.", "{}");
+        }
+        bool enabled = false;
+        if (!TryExtractBoolField(reqJson, "enabled", enabled)) {
+            return MakeResponse(reqId, command, false, "INVALID_PAYLOAD", "Missing boolean enabled field.", "{}");
+        }
+
+        double overrideMult = 0.0;
+        double candidate = 0.0;
+        if (TryExtractDoubleField(reqJson, "multiplier", candidate)) {
+            if (candidate < fca::native::kMinMultiplier || candidate > fca::native::kMaxMultiplier) {
+                return MakeResponse(reqId, command, false, "INVALID_MULTIPLIER",
+                    "Category multiplier must be finite and within [1.0, 1000.0].", "{}");
+            }
+            overrideMult = candidate;
+        }
+
+        const auto idx = static_cast<size_t>(cat);
+        g_runtimeState.categories[idx].enabled.store(enabled, std::memory_order_release);
+        g_runtimeState.categories[idx].multiplierOverride.store(overrideMult, std::memory_order_release);
+
+        std::ostringstream payload;
+        payload << "{\"category\":\"" << CategoryToString(cat) << "\""
+                << ",\"enabled\":" << (enabled ? "true" : "false")
+                << ",\"effectiveMultiplier\":" << g_runtimeState.GetEffectiveMultiplier(cat) << "}";
         return MakeResponse(reqId, command, true, "", "", payload.str());
     }
 
