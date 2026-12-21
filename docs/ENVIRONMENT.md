@@ -1,6 +1,6 @@
 # Environment Inspection Report
 
-> Status: In progress (Phase 0, Step 0.6).
+> Status: Complete (Phase 0, Steps 0.4–0.7).
 
 ## 1. Operating System & Storage
 
@@ -60,3 +60,31 @@
 - PE header inspection and hashing in Phase 1 can be performed read-only using built-in PowerShell/.NET APIs and GNU `objdump`.
 - For Phase 3/4 deep YYC static analysis and dynamic debugging, **Ghidra** (plus OpenJDK 21+) and **x64dbg/x32dbg** (or WinDbg) are strongly recommended.
 - `Cheat Engine 7.6` is already installed and can serve as an optional dynamic comparison reference during research (never as a runtime dependency or source of unverified offsets).
+
+## 5. Local Forager Installation (Step 0.7)
+
+- **Executable located:** **YES**
+- **Path:** `F:\lucky\Forager-Steamrip.com\Forager v4.1.9\Forager.exe`
+- **Currently running at inspection time:** **YES** (`Forager`, PID `3232`)
+- **Steam library check:** Not installed under `f:\steam\steamapps\common\Forager`.
+- **Important:** Do **not** assume this binary matches community `4.1.9` offsets or hashes. Full read-only fingerprinting (`PE` headers, architecture, `.text` SHA-256, `data.win`, GameMaker runtime, bundled DLLs) is deferred to **Phase 1**.
+
+## 6. Readiness Checklist & Blockers Summary
+
+| Item | Status | Required Before |
+|---|---|---|
+| Git repository & `.gitignore`/`.gitattributes` | Ready | Done (`0.1`) |
+| Local `Forager.exe` available | Ready | Phase 1 |
+| CMake (`4.4.4`) & Ninja (`1.13.2`) | Ready | Phase 5 / 8 |
+| GNU Binutils (`objdump`, `readelf`) | Ready | Phase 1 (basic PE inspection) |
+| Cheat Engine (`7.6`) | Ready (optional dynamic reference) | Phase 4 |
+| **.NET 10 SDK** | **MISSING** (only runtimes installed) | **Phase 5** (`dotnet build` / WPF / tests) |
+| **Visual Studio Build Tools (MSVC x86/x64) + Windows SDK 10/11** | **MISSING** | **Phase 8** (native C++20 hook & injector builds) |
+| **Ghidra (+ OpenJDK 21+)** & **x64dbg/x32dbg** | **MISSING** (strongly recommended) | **Phase 3–4** (YYC static disassembly & debugging) |
+
+### Recommended Next Actions
+1. Proceed directly to **Phase 1** (read-only reconnaissance and fingerprinting of `Forager.exe` — does not require MSVC or .NET 10 SDK).
+2. Install missing build/RE dependencies before their blocking phases:
+   - **.NET 10 SDK** before Phase 5 (e.g., `winget install Microsoft.DotNet.SDK.10`)
+   - **Visual Studio Build Tools 2022/2026** with *Desktop development with C++* (x86 + x64 MSVC & Windows SDK) before Phase 8
+   - **OpenJDK 21+ & Ghidra** (and optionally **x32dbg/x64dbg** matching detected target architecture) before Phase 3/4
