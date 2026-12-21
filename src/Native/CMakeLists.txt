@@ -20,6 +20,7 @@ endif()
 message(STATUS "Configuring native build for architecture: ${FCA_ARCH}")
 
 option(FCA_BUILD_TESTS "Build native unit tests (Native.Tests)" ON)
+option(FCA_BUILD_TOOLS "Build native diagnostic tools" ON)
 
 if(MSVC)
     add_compile_options(/W4 /permissive- /utf-8 /EHsc)
@@ -33,5 +34,20 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib/${FCA_ARCH}")
 
 add_subdirectory(MinHook)
 
-# Actual native library/executable targets (ForagerHook, Injector, Native.Tests)
-# will be added in Phases 8, 12, and 15 as source files are implemented.
+add_library(fca_native_core STATIC
+    RuntimeAnalysis/NativeLogger.cpp
+    RuntimeAnalysis/ModuleBounds.cpp
+    RuntimeAnalysis/ProfileValidator.cpp
+    SignatureScanner/SignatureScanner.cpp
+    GameHook/HookManager.cpp
+    IPC/IpcServer.cpp
+    TimerHooks/PrototypeHook.cpp
+)
+target_include_directories(fca_native_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(fca_native_core PUBLIC minhook bcrypt advapi32)
+
+add_library(ForagerHook SHARED
+    GameHook/DllMain.cpp
+)
+set_target_properties(ForagerHook PROPERTIES OUTPUT_NAME "ForagerHook.${FCA_ARCH}")
+target_link_libraries(ForagerHook PRIVATE fca_native_core)
