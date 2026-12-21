@@ -54,3 +54,12 @@ Always execute on a **dedicated test save copy** (never the user's primary save)
 - **Variable Name Leads in `.rdata` (unverified until traced):** `craftingTime`, `craftingTimer`, `craftingTimerTarget`, `craftingTimerVisual`, `craftingInstance`
 - **Status:** `STATIC_CANDIDATE` / `PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION`
 - **Next Check:** Confirm in Ghidra/x32dbg whether all workbench stations call `HandleCrafting` with `self` = station instance, and separate `craftingTimer` (logic) from `craftingTimerVisual` (UI).
+
+## 4. Forge & Furnace Production (Step 4.4)
+
+- **Observed Objects & Events (from `Forager.exe` `.rdata`):**
+  - `objForge`: `Create_0`, `PreCreate_0`, `Other_10`, `Other_11`, `Step_0`
+  - `objFurnace`: `Create_0`, `PreCreate_0`, `Other_7`, `Other_10`, `Other_11`, `Step_0`
+- **Notable Observation:** Both have `Step_0` (active tick loop) and `Other_10`/`Other_11` (user events, typically interact/update). `objFurnace` also has `Other_7` (Animation End).
+- **Shared Script Lead:** `gml_Script_HandleCrafting` (Entry **`RVA 0x000AB790`**) — verify whether `objForge`/`objFurnace` route through it or maintain independent timers.
+- **Status:** `STATIC_CANDIDATE` / `PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION`
