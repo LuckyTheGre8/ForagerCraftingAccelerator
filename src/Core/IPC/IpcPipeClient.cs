@@ -95,11 +95,6 @@ public sealed class IpcPipeClient : IAsyncDisposable
             DisposePipeInternal();
             throw;
         }
-        catch (EndOfStreamException)
-        {
-            DisposePipeInternal();
-            throw;
-        }
         finally
         {
             _ioLock.Release();
