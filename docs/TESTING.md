@@ -41,4 +41,9 @@
 - Save reload continuity
 - Detach / Restore / Restart recovery
 
-## 7. Native Hook Overhead Measurements
+## 7. Native Hook Overhead & Global-Timer Audit (Step 10.9)
+
+- **Static Global Timing API Audit (`src/Native/`):** **PASS**
+  - Checked for `QueryPerformanceCounter`, `QueryPerformanceFrequency`, `GetTickCount*`, `timeGetTime`, `GetSystemTimeAsFileTime`, `NtQuerySystemTime`, and `SetTimer`.
+  - **Zero** global timing API hooks exist. The only API reference is a read-only `GetTickCount64()` call inside `NativeLogger.cpp` (timestamping log entries off hook hot paths).
+- **Runtime Hook Overhead Measurements:** Pending Phase 16 live game execution (no hooks currently enabled on unverified targets).
