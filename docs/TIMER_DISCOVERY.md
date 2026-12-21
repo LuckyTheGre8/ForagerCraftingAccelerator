@@ -71,3 +71,20 @@ Always execute on a **dedicated test save copy** (never the user's primary save)
   - `objPowerPlant`: `CleanUp_0`, `Create_0`, `PreCreate_0`, `Other_10`, `Other_11`, `Step_0`
 - **Notable Observation:** `objFactory` mirrors `objFurnace`'s exact event set (`Other_7` + `Other_10` + `Other_11` + `Step_0`). Verify whether `objPowerPlant` modifies crafting speed multipliers globally/locally in-game — if so, our hook must remain compatible with in-game Power Plant buffs without corrupting base rates.
 - **Status:** `STATIC_CANDIDATE` / `PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION`
+
+## 6. Automated Production Structures (Step 4.6)
+
+Distinct `Handle*` scripts were discovered in `Forager.exe` `.rdata`, strongly suggesting **separate routines** from `HandleCrafting`:
+
+| Structure | Object Events | Dedicated Script Lead | Script Xref / Entry RVA |
+|---|---|---|---|
+| Bank | `Alarm_0`, `Create_0`, `Destroy_0`, `Draw_0`, `Other_10`, `Other_11`, `Step_0` | `gml_Script_HandleBanks` | Entry `0x000B3310` |
+| Fish Trap | `Create_0`, `Draw_0`, `Other_10`, `Other_11`, `Step_0` | `gml_Script_HandleFishTraps` | Xref `0x000B198F` |
+| Miner | `Create_0`, `Draw_0`, `PreCreate_0`, `Step_2` | `gml_Script_HandleMiners` | Xref `0x000B5DA0` |
+| Mining Rod | `Alarm_1`, `CleanUp_0`, `Create_0`, `Draw_0`, `Other_10`, `Other_11`, `Other_13`, `Step_0`, `Step_2` | `gml_Script_HandleMiningRods` | Xref `0x000B81D0` |
+| Ballista | `Alarm_0`, `Create_0`, `Draw_0`, `Other_10`, `Other_11`, `Step_0` | `gml_Script_HandleBallistas` | Xref `0x000BAFCF` |
+| Quarry | `Create_0`, `Other_10`, `Step_0` | *(none matched; verify in Ghidra)* | — |
+| Droid | `Alarm_0`, `Alarm_1`, `Collision_*`, `Create_0`, `Draw_0`, `Other_10`, `Step_2` | *(none matched; verify in Ghidra)* | — |
+
+- **Notable Observation:** `objBank`, `objMiningRod`, `objBallista`, and `objDroid` all contain GameMaker `Alarm_*` events — check specifically for **Model E (frame-based alarm counter)** alongside `timerCurrent`/`timerMax` variables.
+- **Status:** `STATIC_CANDIDATE` / `PENDING_DYNAMIC_AND_GHIDRA_VERIFICATION`
