@@ -1,9 +1,7 @@
 <#
 .SYNOPSIS
-    Staging and packaging script skeleton for Forager Crafting Accelerator.
-.DESCRIPTION
-    Defines the release bundle layout. Final publish/archive steps are wired in Phase 17
-    once Desktop and Native binaries are implemented and verified.
+    Packages Forager Crafting Accelerator (desktop executable, native x86/x64 DLLs & injector,
+    version profiles, docs, and SHA256SUMS.txt) into dist/.
 #>
 [CmdletBinding()]
 param(
@@ -13,20 +11,55 @@ param(
     [ValidateSet("Release")]
     [string]$Configuration = "Release",
 
-    [string]$Version = "0.0.0-scaffold"
+    [string]$Version = "0.9.0-rc1"
 )
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$StageDir = Join-Path $RepoRoot "dist\ForagerCraftingAccelerator-$Version-$Arch"
+$StageName = "ForagerCraftingAccelerator-$Version-$Arch"
+$StageDir = Join-Path $RepoRoot "dist\$StageName"
+$NativeBinDir = Join-Path $RepoRoot "build\native-$Arch\bin\$Arch\$Configuration"
+$DesktopProj = Join-Path $RepoRoot "src\Desktop\ForagerCraftingAccelerator.Desktop.csproj"
 
-Write-Host "Staging layout target: $StageDir" -ForegroundColor Cyan
-Write-Host "Planned bundle contents:"
-Write-Host "  - ForagerCraftingAccelerator.exe (WPF desktop frontend)"
-Write-Host "  - native/$Arch/ForagerHook.$Arch.dll"
-Write-Host "  - native/$Arch/Injector.$Arch.exe"
-Write-Host "  - profiles/forager/*.json"
-Write-Host "  - docs/ (ARCHITECTURE, COMPATIBILITY, TESTING, README)"
-Write-Host "  - SHA256SUMS.txt"
+if (Test-Path $StageDir) {
+    Remove-Item -Path $StageDir -Recurse -Force
+}
+New-Item -ItemType Directory -Path $StageDir -Force | Out-Null
 
-Write-Warning "Packaging execution is deferred to Phase 17 (Step 17.1). No archive created."
+Write-Host "=== Publishing WPF Desktop ($Configuration) ===" -ForegroundColor Cyan
+dotnet publish $DesktopProj -c $Configuration -o $StageDir --no-restore
+if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
+
+Write-Host "=== Staging Native Binaries ($Arch) ===" -ForegroundColor Cyan
+$StageNative = Join-Path $StageDir "native\$Arch"
+New-Item -ItemType Directory -Path $StageNative -Force | Out-Null
+foreach ($artifact in @("ForagerHook.$Arch.dll", "Injector.$Arch.exe", "FcaDiag.$Arch.exe")) {
+    $src = Join-Path $NativeBinDir $artifact
+    if (-not (Test-Path $src)) {
+        throw "Missing required native binary: $src"
+    }
+    Copy-Item -LiteralPath $src -Destination (Join-Path $StageNative $artifact) -Force
+}
+
+Write-Host "=== Staging Profiles & Docs ===" -ForegroundColor Cyan
+Copy-Item -Path (Join-Path $RepoRoot "profiles") -Destination (Join-Path $StageDir "profiles") -Recurse -Force
+Copy-Item -Path (Join-Path $RepoRoot "docs") -Destination (Join-Path $StageDir "docs") -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $RepoRoot "README.md") -Destination (Join-Path $StageDir "README.md") -Force
+
+Write-Host "=== Generating SHA256SUMS.txt ===" -ForegroundColor Cyan
+$sumsPath = Join-Path $StageDir "SHA256SUMS.txt"
+$lines = Get-ChildItem -Path $StageDir -Recurse -File |
+    Sort-Object FullName |
+    ForEach-Object {
+        $rel = $_.FullName.Substring($StageDir.Length + 1).Replace('\', '/')
+        $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        "$hash  $rel"
+    }
+$lines | Set-Content -Path $sumsPath -Encoding UTF8
+
+$zipPath = Join-Path $RepoRoot "dist\$StageName.zip"
+if (Test-Path $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+Compress-Archive -Path $StageDir -DestinationPath $zipPath -Force
+
+Write-Host "`nPackaged successfully: $zipPath" -ForegroundColor Green
+Write-Host "Files hashed in SHA256SUMS.txt: $($lines.Count)"
