@@ -35,3 +35,16 @@
   - Mods typically access instances via `with (<object>)` and read/write instance variables directly (e.g., `id`, `object_index`, `x`/`y`, and custom structure variables such as crafting progress counters — **note:** exact internal names in our `Forager.exe` build must still be verified in Phases 3–4, never assumed).
   - Community tooling commonly pairs GML scripts with GMEdit syntax definitions.
 - **Takeaway:** Useful conceptual confirmation of Forager's instance-based structure model, which helps guide our Phase 3 YYC reverse-engineering pass.
+
+## 4. Fast Crafting Workshop Mod (`1974431336`) — Functional Reference (Step 2.4)
+
+- **Workshop URL:** https://steamcommunity.com/sharedfiles/filedetails/?id=1974431336
+- **Author:** Zamie
+- **Dependency Status:** **ZERO dependency** — used strictly as a functional outcome reference.
+- **Desired User-Facing Outcome:**
+  - Dramatically reduces crafting wait times (reference mod targets near-instant / 1-second crafting).
+- **How Our Standalone Application Goes Further:**
+  - Works independently of Steam Workshop or manual mod subscription/enabling.
+  - Supports **live configurable multipliers** (`1×`, `2×`, `5×`, `10×`, `25×`, `50×`, `100×`, custom) and safe **Instant Crafting** mode without restarting the game.
+  - Provides **independent toggles** per crafting system (workbench, forge/furnace, industrial, automated structures, queues).
+  - Cleanly attaches, detaches, and restores original behavior.
