@@ -259,7 +259,24 @@ std::string HandleIpcMessage(const std::string& reqJson, bool& outShutdownReques
     }
 
     if (command == "GET_HOOK_STATUS") {
-        return MakeResponse(reqId, command, true, "", "", "{\"hooks\":[]}");
+        const auto hooks = g_hookManager.Snapshot();
+        std::ostringstream payload;
+        payload << "{\"hooks\":[";
+        for (size_t i = 0; i < hooks.size(); ++i) {
+            if (i > 0) payload << ",";
+            const auto& h = hooks[i];
+            std::ostringstream rvaHex;
+            rvaHex << "0x" << std::hex << std::uppercase << h.rva;
+            payload << "{\"id\":\"" << EscapeJson(h.id) << "\""
+                    << ",\"category\":\"" << EscapeJson(h.category) << "\""
+                    << ",\"rva\":\"" << rvaHex.str() << "\""
+                    << ",\"signatureStatus\":\"" << EscapeJson(h.signatureStatus) << "\""
+                    << ",\"active\":" << (h.enabled ? "true" : "false")
+                    << ",\"callCount\":0"
+                    << ",\"timerModel\":\"" << EscapeJson(h.timerModel) << "\"}";
+        }
+        payload << "]}";
+        return MakeResponse(reqId, command, true, "", "", payload.str());
     }
 
     if (command == "RESTORE") {
