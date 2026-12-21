@@ -108,3 +108,41 @@ Observed across `HandleCrafting` (`RVA 0x000AB790`), `HandleBanks` (`RVA 0x000B3
 
 - **Status:** **`PENDING_GHIDRA_VERIFICATION`**
 - **Next Verification Action:** In Ghidra, locate callers of `gml_Object_objForge_Step_0`, `gml_Object_objFurnace_Step_0`, `gml_Object_objFactory_Step_0`, and `gml_Script_HandleCrafting` to map object-to-event dispatch tables and confirm whether `HandleCrafting` is a shared function across all crafting stations.
+
+## 7. Shortlisted Crafting & Production Event Functions (Step 3.7)
+
+### 7.1 High-Priority Script Candidates (with verified entry RVAs where extracted)
+
+| Category | Symbol | String RVA | Entry RVA | Confidence | Status |
+|---|---|---:|---:|---|---|
+| Shared Crafting | `gml_Script_HandleCrafting` | `0x0153DB70` | `0x000AB790` | `HIGH` | `STATIC_ONLY` / `PENDING_GHIDRA_VERIFICATION` |
+| Queue Progression | `gml_Script_HandleQueue` | `0x0154BDBF` | `0x004279C0` | `HIGH` | `STATIC_ONLY` / `PENDING_GHIDRA_VERIFICATION` |
+| Queue Enqueue | `gml_Script_AddToQueue` | `0x0154BDF4` | *(xref `0x004288A9`)* | `MEDIUM` | `STATIC_ONLY` / `PENDING_GHIDRA_VERIFICATION` |
+| Crafting State | `gml_Script_ItemIsBeingCrafted` | `0x01547CB8` | *(xref `0x002BE1FC`)* | `MEDIUM` | `STATIC_ONLY` / `PENDING_GHIDRA_VERIFICATION` |
+| Automated — Bank | `gml_Script_HandleBanks` | `0x0153DC14` | `0x000B3310` | `HIGH` | `STATIC_ONLY` / `PENDING_GHIDRA_VERIFICATION` |
+| Automated — Fish Trap | `gml_Script_HandleFishTraps` | `0x0153DBC7` | *(xref `0x000B198F`)* | `MEDIUM` | `STATIC_ONLY` / `PENDING_GHIDRA_VERIFICATION` |
+| Automated — Miner | `gml_Script_HandleMiners` | `0x0153DCB6` | *(xref `0x000B5DA0`)* | `MEDIUM` | `STATIC_ONLY` / `PENDING_GHIDRA_VERIFICATION` |
+| Automated — Mining Rod | `gml_Script_HandleMiningRods` | `0x0153DF18` | *(xref `0x000B81D0`)* | `MEDIUM` | `STATIC_ONLY` / `PENDING_GHIDRA_VERIFICATION` |
+| Automated — Ballista | `gml_Script_HandleBallistas` | `0x0153DFAC` | *(xref `0x000BAFCF`)* | `MEDIUM` | `STATIC_ONLY` / `PENDING_GHIDRA_VERIFICATION` |
+
+### 7.2 High-Priority Object Event String Candidates (`.rdata` RVAs)
+
+| Category | Object | `Create_0` RVA | `Step_0` RVA | `Alarm_0` RVA |
+|---|---|---:|---:|---:|
+| Forge & Furnace | `objForge` | `0x0155BFDF` | `0x0155C008` | — |
+| Forge & Furnace | `objFurnace` | `0x0155BEDC` | `0x0155BF38` | — |
+| Industrial | `objFactory` | `0x0155D51E` | `0x0155D5C0` | — |
+| Industrial | `objPowerPlant` | `0x0155D3E7` | `0x0155D418` | — |
+| Workbench / Stations | `objCarpentryStation` | `0x0155DEAF` | `0x0155DEE0` | — |
+| Workbench / Stations | `objSewingStation` | `0x0155C089` | `0x0155C0B8` | — |
+| Workbench / Stations | `objCookpot` | `0x0155C2BF` | `0x0155C2E8` | — |
+| Workbench / Stations | `objCauldron` | `0x0155CEE7` | — | — |
+| Workbench / Stations | `objInscriptionTable` | `0x0155CF7F` | — | — |
+| Automated Structures | `objBank` | `0x0155D1E6` | `0x0155D324` | `0x0155D274` |
+| Automated Structures | `objFishTrap` | `0x0155C159` | `0x0155C188` | — |
+| Automated Structures | `objMiningRod` | `0x0155C8F6` | `0x0155C93F` | *(Alarm_1: `0x0159B5D5`)* |
+| Automated Structures | `objBallista` | `0x0155CC31` | `0x0155CC60` | `0x0159B5F5` |
+| Automated Structures | `objQuarry` | `0x0155DC5B` | `0x0155DD00` | — |
+| Automated Structures | `objDroid` | `0x015592D8` | — | `0x0159B518` |
+
+> **Honesty Note:** None of these functions are approved for hooking yet. Phase 4 must trace their actual timer update logic, confirm which ones are shared vs isolated, and verify exact completion semantics before writing any hook code.
