@@ -78,13 +78,10 @@
 | CMake (`4.4.4`) & Ninja (`1.13.2`) | Ready | Phase 5 / 8 |
 | GNU Binutils (`objdump`, `readelf`) | Ready | Phase 1 (basic PE inspection) |
 | Cheat Engine (`7.6`) | Ready (optional dynamic reference) | Phase 4 |
-| **.NET 10 SDK** | **MISSING** (only runtimes installed) | **Phase 5** (`dotnet build` / WPF / tests) |
-| **Visual Studio Build Tools (MSVC x86/x64) + Windows SDK 10/11** | **MISSING** | **Phase 8** (native C++20 hook & injector builds) |
-| **Ghidra (+ OpenJDK 21+)** & **x64dbg/x32dbg** | **MISSING** (strongly recommended) | **Phase 3–4** (YYC static disassembly & debugging) |
+| **.NET 10 SDK (`10.0.405`)** | **Ready** (installed via `winget`) | Phase 5 (`dotnet build` / WPF / tests) |
+| **Visual Studio Build Tools 2022 (`17.14.38010.16`) — MSVC `14.44.35207` (x86 & x64) + Windows SDK `10.0.26100.0`** | **Ready** (installed via `winget`) | Phase 8 (native C++20 hook & injector builds) |
+| **Ghidra (+ OpenJDK 21+)** & **x64dbg/x32dbg** | **NOT INSTALLED** (recommended for Phase 3–4 deep ABI verification) | Phase 3–4 static decompilation & watchpoints |
 
-### Recommended Next Actions
-1. Proceed directly to **Phase 1** (read-only reconnaissance and fingerprinting of `Forager.exe` — does not require MSVC or .NET 10 SDK).
-2. Install missing build/RE dependencies before their blocking phases:
-   - **.NET 10 SDK** before Phase 5 (e.g., `winget install Microsoft.DotNet.SDK.10`)
-   - **Visual Studio Build Tools 2022/2026** with *Desktop development with C++* (x86 + x64 MSVC & Windows SDK) before Phase 8
-   - **OpenJDK 21+ & Ghidra** (and optionally **x32dbg/x64dbg** matching detected target architecture) before Phase 3/4
+### Toolchain Verification Results (Post-Install)
+- **`.NET 10` (`10.0.405`):** `Core`, `Core.Tests`, and `Integration.Tests` restored and built cleanly (`0` warnings, `0` errors). `Desktop` reports `CS5001` (no `App.xaml` / `Main` yet — expected for empty Phase 5 skeleton before Phase 13).
+- **`CMake` x86 (`-G "Visual Studio 17 2022" -A Win32`):** Configured and built cleanly with exit code `0`, detecting `MSVC 19.44.35230.0` (`Hostx64\x86\cl.exe`), Windows SDK `10.0.26100.0`, and fetching pinned MinHook `v1.3.3`.
