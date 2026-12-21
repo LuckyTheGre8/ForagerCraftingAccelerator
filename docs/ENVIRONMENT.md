@@ -1,6 +1,6 @@
 # Environment Inspection Report
 
-> Status: In progress (Phase 0, Step 0.4).
+> Status: In progress (Phase 0, Step 0.5).
 
 ## 1. Operating System & Storage
 
@@ -26,3 +26,17 @@
 - `AGENTS.md` prefers **MSVC + Windows SDK** with matching **x86/x64** toolchains for the native hook engine and injector.
 - Currently **no MSVC toolchain and no Windows SDK** are installed, and WinLibs MinGW-w64 is `x86_64` only (cannot build x86 binaries if `Forager.exe` turns out to be 32-bit).
 - Install **Visual Studio Build Tools** with the **"Desktop development with C++"** workload (MSVC x86/x64 + Windows 10/11 SDK) via `winget` or the Visual Studio Installer before Phase 8 native builds.
+
+## 3. CMake & .NET 10 LTS SDK (Step 0.5)
+
+| Component | Status | Path / Version |
+|---|---|---|
+| CMake | **FOUND** | `4.4.4` (`BrechtSanders.WinLibs.POSIX.UCRT` via WinGet) |
+| `dotnet` host | **FOUND** | `10.0.11` (`C:\Program Files\dotnet\dotnet.exe`, `win-x64`) |
+| .NET 10 SDK (`dotnet --list-sdks`) | **NOT FOUND** | No SDKs installed (cannot build `.sln`/`.csproj` or run `dotnet workload list`) |
+| `Microsoft.NETCore.App` runtime | **FOUND** | `6.0.25`, `6.0.28`, `8.0.12`, `10.0.11` |
+| `Microsoft.WindowsDesktop.App` runtime | **FOUND** | `6.0.25`, `6.0.28`, `8.0.12`, `10.0.11` (WPF runtime present; SDK missing) |
+
+### Notes for Step 0.5
+- On Windows, the **.NET 10 SDK** includes the Windows Desktop/WPF targeting pack (`net10.0-windows`) needed to build `src/Desktop/` (no separate workload install is required once the SDK is installed).
+- Install the **.NET 10 SDK** (e.g., `winget install Microsoft.DotNet.SDK.10`) before Phase 5 `.NET` scaffolding and builds.
