@@ -74,3 +74,24 @@ Both hashes were computed twice independently and matched identically:
   4. `Forager.exe` `.rdata` retains **1,945 `gml_Object_*` ASCII strings** and **2,244 `gml_Script_*` ASCII strings** (major reverse-engineering lead for Phase 3).
   5. Sample retained event names: `gml_Object_objEmpty_PreCreate_0`, `gml_Object_InitController_Create_0`, `gml_Object_Data_Create_0`, `gml_Object_Data_Other_10`–`15`.
 - **Implication:** UndertaleModTool cannot edit the compiled native GML logic in this executable. Native reverse engineering + MinHook (or official Mod API evaluation in Phase 2) is required.
+
+## 6. Bundled Modules, Third-Party DLLs & Existing Mods (Step 1.6)
+
+Game directory contents (`F:\lucky\Forager-Steamrip.com\Forager v4.1.9\`):
+
+| Entry | Type | Size (bytes) | Notes |
+|---|---|---:|---|
+| `Forager.exe` | Executable | `25,558,016` | Main game binary (x86 YYC) |
+| `data.win` | Data file | `107,006,660` | GMS2 YYC assets/metadata |
+| `audiogroup1.dat` | Audio data | `25,139,091` | Game audio bank |
+| `catch_error.dll` | Bundled DLL | `336,896` | GameMaker extension (`[catch_error]`) |
+| `Imguigml.dll` | Bundled DLL | `744,448` | GameMaker extension (`[extImguiGML]`) |
+| `rousrDissonance.dll` | Bundled DLL | `87,040` | Discord RPC extension (`[extRousrDissonance]`) |
+| `steam_api.dll` | Bundled DLL | `863,744` | Steamworks API DLL (32-bit) |
+| `data.txt`, `options.ini`, `valve.ini`, `Icon.ico` | Config/assets | — | Standard distribution files |
+| `local/`, `Profile/` | Directories | — | Distribution subdirectories |
+| `unins000.exe`, `unins000.dat` | Uninstaller | — | Installer metadata |
+
+- **Existing `version.dll` proxy conflict:** **NONE** (no `version.dll` present in game folder).
+- **Existing `mods/` directory:** **NOT PRESENT** (no installed mods detected).
+- **Live loaded modules:** `Forager.exe` was no longer running during Step 1.6 inspection, so runtime non-system module enumeration will be re-checked during Phase 4 dynamic investigation.
