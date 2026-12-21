@@ -3,5 +3,6 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>ForagerCraftingAccelerator.Core</RootNamespace>
     <AssemblyName>ForagerCraftingAccelerator.Core</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 </Project>
